@@ -1,0 +1,13 @@
+# Sentinel Hub API Credentials
+# احصل على هذه المفاتيح من: https://www.sentinel-hub.com/
+SH_CLIENT_ID=your_client_id_here
+SH_CLIENT_SECRET=your_client_secret_here
+
+# OpenWeather API Key (اختياري)
+OPENWEATHER_API_KEY=db1e15d44ad790e3f42e2480d7880f01
+
+
+
+
+
+

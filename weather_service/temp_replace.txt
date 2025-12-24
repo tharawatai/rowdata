@@ -1,0 +1,866 @@
+# Weather Service API
+
+خدمة API احترافية لجلب بيانات الطقس من OpenWeatherMap باستخدام FastAPI و Docker.
+
+## المميزات
+
+- ✅ API سريعة وقوية باستخدام FastAPI
+- ✅ معمارية احترافية ومنظمة
+- ✅ Docker و Docker Compose جاهز للاستخدام
+- ✅ دعم جميع أنواع بيانات الطقس (الحالي، التوقعات، اليومي)
+- ✅ دعم خرائط الطقس
+- ✅ توثيق تلقائي (Swagger/ReDoc)
+- ✅ معالجة أخطاء شاملة
+- ✅ دعم اللغة العربية
+
+## البنية المعمارية
+
+```
+weather_service/
+├── app/
+│   ├── __init__.py
+│   ├── main.py              # FastAPI Application
+│   ├── config.py            # Configuration Settings
+│   └── weather_service.py   # Weather Service Core
+├── tests/                   # Unit Tests
+├── Dockerfile              # Docker Image
+├── docker-compose.yml      # Docker Compose Configuration
+├── requirements.txt        # Python Dependencies
+├── .env.example           # Environment Variables Example
+├── .dockerignore          # Docker Ignore File
+└── README.md              # This File
+```
+
+## التثبيت والتشغيل
+
+### الطريقة 1: استخدام Docker Compose (موصى بها)
+
+1. **استنساخ المشروع أو التنقل إلى المجلد:**
+```bash
+cd weather_service
+```
+
+2. **إنشاء ملف `.env`:**
+```bash
+cp .env.example .env
+```
+
+3. **تعديل ملف `.env` وإضافة مفتاح OpenWeather API:**
+```env
+OPENWEATHER_API_KEY=your_api_key_here
+DEFAULT_LANGUAGE=ar
+DEFAULT_UNITS=metric
+```
+
+4. **بناء وتشغيل الخدمة:**
+```bash
+docker-compose up --build
+```
+
+5. **الخدمة ستعمل على:** `http://localhost:4499`
+
+### الطريقة 2: التشغيل المحلي (بدون Docker)
+
+1. **إنشاء بيئة افتراضية:**
+```bash
+python -m venv venv
+source venv/bin/activate  # على Windows: venv\Scripts\activate
+```
+
+2. **تثبيت المكتبات:**
+```bash
+pip install -r requirements.txt
+```
+
+3. **إعداد متغيرات البيئة:**
+```bash
+export OPENWEATHER_API_KEY=your_api_key_here
+# أو إنشاء ملف .env
+```
+
+4. **تشغيل الخدمة:**
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port 4499 --reload
+```
+
+## API Endpoints
+
+### الوثائق التفاعلية
+
+- **Swagger UI**: http://localhost:4499/docs
+- **ReDoc**: http://localhost:4499/redoc
+
+### Endpoints الرئيسية
+
+#### 1. الصفحة الرئيسية
+```
+GET /
+```
+
+#### 2. فحص الصحة
+```
+GET /health
+```
+
+#### 3. الطقس الحالي (منظم)
+```
+GET /api/v1/weather/current?lat={lat}&lon={lon}&units={units}&language={language}
+```
+
+**مثال:**
+```bash
+curl "http://localhost:4499/api/v1/weather/current?lat=16.0886&lon=44.9434&language=ar"
+```
+
+#### 4. الطقس الحالي (خام)
+```
+GET /api/v1/weather/current/raw?lat={lat}&lon={lon}
+```
+
+#### 5. التوقعات (5 أيام كل 3 ساعات)
+```
+GET /api/v1/weather/forecast?lat={lat}&lon={lon}&limit={limit}
+```
+
+**مثال:**
+```bash
+curl "http://localhost:4499/api/v1/weather/forecast?lat=16.0886&lon=44.9434&limit=5"
+```
+
+#### 6. التوقعات اليومية (8 أيام)
+```
+GET /api/v1/weather/forecast/daily?lat={lat}&lon={lon}&days={days}
+```
+
+**مثال:**
+```bash
+curl "http://localhost:4499/api/v1/weather/forecast/daily?lat=16.0886&lon=44.9434&days=8"
+```
+
+#### 7. ملخص شامل
+```
+GET /api/v1/weather/summary?lat={lat}&lon={lon}
+```
+
+#### 8. خريطة الطقس (Tile)
+```
+GET /api/v1/weather/map/tile?layer={layer}&lat={lat}&lon={lon}&zoom={zoom}
+```
+
+**أنواع الطبقات:**
+- `clouds_new` - السحب
+- `precipitation_new` - الأمطار
+- `wind_new` - الرياح
+- `temp_new` - الحرارة
+- `pressure_new` - الضغط
+
+#### 9. تحويل الإحداثيات
+```
+GET /api/v1/utils/latlon-to-tile?lat={lat}&lon={lon}&zoom={zoom}
+```
+
+## أمثلة على الاستخدام
+
+### باستخدام cURL
+
+```bash
+# الطقس الحالي
+curl "http://localhost:4499/api/v1/weather/current?lat=16.0886&lon=44.9434&language=ar"
+
+# التوقعات
+curl "http://localhost:4499/api/v1/weather/forecast?lat=16.0886&lon=44.9434&limit=5"
+
+# التوقعات اليومية
+curl "http://localhost:4499/api/v1/weather/forecast/daily?lat=16.0886&lon=44.9434&days=3"
+```
+
+### باستخدام Python
+
+```python
+import requests
+
+BASE_URL = "http://localhost:4499"
+
+# الطقس الحالي
+response = requests.get(f"{BASE_URL}/api/v1/weather/current", params={
+    "lat": 16.0886,
+    "lon": 44.9434,
+    "language": "ar"
+})
+data = response.json()
+print(data)
+```
+
+### باستخدام JavaScript (fetch)
+
+```javascript
+const BASE_URL = 'http://localhost:4499';
+
+// الطقس الحالي
+fetch(`${BASE_URL}/api/v1/weather/current?lat=16.0886&lon=44.9434&language=ar`)
+  .then(response => response.json())
+  .then(data => console.log(data));
+```
+
+## متغيرات البيئة
+
+| المتغير | الوصف | الافتراضي |
+|---------|-------|-----------|
+| `OPENWEATHER_API_KEY` | مفتاح OpenWeather API | (مطلوب) |
+| `DEFAULT_LANGUAGE` | اللغة الافتراضية | `ar` |
+| `DEFAULT_UNITS` | وحدة القياس الافتراضية | `metric` |
+| `HOST` | عنوان الخادم | `0.0.0.0` |
+| `PORT` | منفذ الخادم | `4499` |
+| `DEBUG` | وضع التصحيح | `false` |
+
+## الأوامر المفيدة
+
+### Docker
+
+```bash
+# بناء الصورة
+docker-compose build
+
+# تشغيل الخدمة
+docker-compose up
+
+# تشغيل في الخلفية
+docker-compose up -d
+
+# إيقاف الخدمة
+docker-compose down
+
+# عرض السجلات
+docker-compose logs -f
+
+# إعادة بناء وإعادة التشغيل
+docker-compose up --build -d
+```
+
+### التطوير
+
+```bash
+# تشغيل مع إعادة تحميل تلقائي
+uvicorn app.main:app --reload --host 0.0.0.0 --port 4499
+
+# تشغيل الاختبارات
+pytest tests/
+
+# فحص الكود
+flake8 app/
+black app/
+```
+
+## الاختبار
+
+```bash
+# اختبار الصحة
+curl http://localhost:4499/health
+
+# اختبار الطقس الحالي
+curl "http://localhost:4499/api/v1/weather/current?lat=16.0886&lon=44.9434"
+```
+
+## استكشاف الأخطاء
+
+1. **التحقق من مفتاح API:**
+   - تأكد من وجود `OPENWEATHER_API_KEY` في ملف `.env`
+   - تأكد من صحة المفتاح
+
+2. **التحقق من المنفذ:**
+   - تأكد من أن المنفذ 4499 غير مستخدم
+   - يمكن تغيير المنفذ في `docker-compose.yml`
+
+3. **عرض السجلات:**
+```bash
+docker-compose logs -f weather-service
+```
+
+## الأمان
+
+- لا تشارك مفتاح API في الكود
+- استخدم ملف `.env` لحفظ المفاتيح
+- لا ترفع ملف `.env` إلى Git
+- استخدم HTTPS في الإنتاج
+
+## الترخيص
+
+هذا المشروع مفتوح المصدر.
+
+## المساهمة
+
+نرحب بجميع المساهمات! يرجى فتح issue أو pull request.
+
+## الدعم
+
+للأسئلة أو المشاكل، يرجى فتح issue في المشروع.
+
+
+# دليل البدء السريع - Weather Service
+
+## 🚀 البدء السريع (3 خطوات)
+
+### 1️⃣ إعداد ملف البيئة
+
+```bash
+# نسخ ملف المثال
+cp env.example .env
+
+# تعديل ملف .env وإضافة مفتاح API
+# OPENWEATHER_API_KEY=your_api_key_here
+```
+
+### 2️⃣ تشغيل الخدمة
+
+**باستخدام Docker (إذا كان Docker Desktop مشغّل):**
+```bash
+docker-compose up --build
+```
+
+**بدون Docker (أسهل للتطوير):**
+```bash
+# Windows
+start-local.bat
+
+# أو يدوياً
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 4499 --reload
+```
+
+### 3️⃣ الوصول للخدمة
+
+- **API**: http://localhost:4499
+- **التوثيق (Swagger)**: http://localhost:4499/docs
+- **التوثيق (ReDoc)**: http://localhost:4499/redoc
+
+## 📝 أمثلة سريعة
+
+### الطقس الحالي
+```bash
+curl "http://localhost:4499/api/v1/weather/current?lat=16.0886&lon=44.9434&language=ar"
+```
+
+### التوقعات
+```bash
+curl "http://localhost:4499/api/v1/weather/forecast?lat=16.0886&lon=44.9434&limit=5"
+```
+
+### التوقعات اليومية
+```bash
+curl "http://localhost:4499/api/v1/weather/forecast/daily?lat=16.0886&lon=44.9434&days=8"
+```
+
+## 🛠️ الأوامر المفيدة
+
+```bash
+# بناء وإعادة تشغيل
+docker-compose up --build -d
+
+# عرض السجلات
+docker-compose logs -f
+
+# إيقاف الخدمة
+docker-compose down
+
+# استخدام Makefile (إذا كان متوفر)
+make build    # بناء الصورة
+make up       # تشغيل الخدمة
+make down     # إيقاف الخدمة
+make logs     # عرض السجلات
+```
+
+## ⚙️ متغيرات البيئة المهمة
+
+| المتغير | الوصف | مطلوب |
+|---------|-------|-------|
+| `OPENWEATHER_API_KEY` | مفتاح OpenWeather API | ✅ نعم |
+| `DEFAULT_LANGUAGE` | اللغة الافتراضية | ❌ لا (افتراضي: ar) |
+| `DEFAULT_UNITS` | وحدة القياس | ❌ لا (افتراضي: metric) |
+| `PORT` | منفذ الخادم | ❌ لا (افتراضي: 4499) |
+
+## 🔍 استكشاف الأخطاء
+
+### المشكلة: Docker Desktop غير مشغّل
+```
+error during connect: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified
+```
+
+**الحل:**
+1. قم بتشغيل Docker Desktop أولاً
+2. أو استخدم `start-local.bat` للتشغيل بدون Docker
+
+### المشكلة: الخدمة لا تبدأ
+- تحقق من وجود ملف `.env` مع `OPENWEATHER_API_KEY`
+- تحقق من أن المنفذ 4499 غير مستخدم
+
+### المشكلة: خطأ في API
+- تأكد من صحة مفتاح OpenWeather API
+- تحقق من اتصالك بالإنترنت
+
+### المشكلة: Docker لا يعمل
+- تأكد من تثبيت Docker و Docker Compose
+- **استخدم `start-local.bat` للتشغيل بدون Docker** (أسهل للتطوير)
+
+## 📚 المزيد من المعلومات
+
+راجع ملف `README.md` للحصول على تفاصيل أكثر.
+
+
+# كيفية تشغيل واختبار الخدمة
+
+## الطريقة 1: التشغيل والاختبار التلقائي (الأسهل)
+
+### على Windows:
+```batch
+run_and_test.bat
+```
+
+هذا السكريبت سيقوم بـ:
+1. تشغيل الخادم في نافذة منفصلة
+2. الانتظار 15 ثانية حتى يبدأ الخادم
+3. اختبار جميع الـ endpoints تلقائياً
+
+---
+
+## الطريقة 2: التشغيل اليدوي (للتطوير)
+
+### الخطوة 1: تشغيل الخادم
+
+افتح Terminal/PowerShell في مجلد `weather_service` وقم بتشغيل:
+
+```powershell
+# Windows PowerShell
+.\start-local.bat
+
+# أو يدوياً:
+.\venv\Scripts\activate
+$env:OPENWEATHER_API_KEY="db1e15d44ad790e3f42e2480d7880f01"
+uvicorn app.main:app --host 0.0.0.0 --port 4499 --reload
+```
+
+### الخطوة 2: اختبار الـ endpoints
+
+**في terminal آخر**، قم بتشغيل:
+
+```powershell
+cd D:\sentinelhub\Farm\weather_service
+.\venv\Scripts\python.exe test_endpoints.py
+```
+
+---
+
+## الطريقة 3: الاختبار اليدوي باستخدام cURL أو المتصفح
+
+بعد تشغيل الخادم (الخطوة 1 أعلاه)، يمكنك اختبار الـ endpoints يدوياً:
+
+### 1. الصفحة الرئيسية
+```
+http://localhost:4499/
+```
+
+### 2. فحص الصحة
+```
+http://localhost:4499/health
+```
+
+### 3. الطقس الحالي
+```
+http://localhost:4499/api/v1/weather/current?lat=16.0886&lon=44.9434&language=ar
+```
+
+### 4. التوقعات
+```
+http://localhost:4499/api/v1/weather/forecast?lat=16.0886&lon=44.9434&limit=5
+```
+
+### 5. التوقعات اليومية
+```
+http://localhost:4499/api/v1/weather/forecast/daily?lat=16.0886&lon=44.9434&days=3
+```
+
+### 6. ملخص شامل
+```
+http://localhost:4499/api/v1/weather/summary?lat=16.0886&lon=44.9434
+```
+
+### 7. تحويل الإحداثيات
+```
+http://localhost:4499/api/v1/utils/latlon-to-tile?lat=16.0886&lon=44.9434&zoom=6
+```
+
+### 8. خريطة الطقس
+```
+http://localhost:4499/api/v1/weather/map/tile?layer=clouds_new&lat=16.0886&lon=44.9434&zoom=6
+```
+
+### 9. Swagger UI (التوثيق التفاعلي)
+```
+http://localhost:4499/docs
+```
+
+### 10. ReDoc (توثيق بديل)
+```
+http://localhost:4499/redoc
+```
+
+---
+
+## قائمة الـ Endpoints الكاملة
+
+| # | Method | Endpoint | الوصف |
+|---|--------|----------|-------|
+| 1 | GET | `/` | الصفحة الرئيسية |
+| 2 | GET | `/health` | فحص صحة الخدمة |
+| 3 | GET | `/api/v1/weather/current` | الطقس الحالي (منظم) |
+| 4 | GET | `/api/v1/weather/current/raw` | الطقس الحالي (خام) |
+| 5 | GET | `/api/v1/weather/forecast` | التوقعات (5 أيام كل 3 ساعات) |
+| 6 | GET | `/api/v1/weather/forecast/daily` | التوقعات اليومية (8 أيام) |
+| 7 | GET | `/api/v1/weather/summary` | ملخص شامل |
+| 8 | GET | `/api/v1/utils/latlon-to-tile` | تحويل الإحداثيات إلى tile |
+| 9 | GET | `/api/v1/weather/map/tile` | خريطة الطقس (tile) |
+| 10 | GET | `/docs` | Swagger UI |
+| 11 | GET | `/redoc` | ReDoc |
+
+---
+
+## أمثلة على الاستخدام
+
+### باستخدام PowerShell:
+
+```powershell
+# الطقس الحالي
+$response = Invoke-RestMethod -Uri "http://localhost:4499/api/v1/weather/current?lat=16.0886&lon=44.9434&language=ar"
+$response.data.temperature.current
+$response.data.weather.description
+
+# التوقعات
+$forecast = Invoke-RestMethod -Uri "http://localhost:4499/api/v1/weather/forecast?lat=16.0886&lon=44.9434&limit=5"
+$forecast.data | ForEach-Object { Write-Host "$($_.datetime): $($_.temperature.current)°C" }
+```
+
+### باستخدام Python:
+
+```python
+import requests
+
+BASE_URL = "http://localhost:4499"
+
+# الطقس الحالي
+response = requests.get(f"{BASE_URL}/api/v1/weather/current", params={
+    "lat": 16.0886,
+    "lon": 44.9434,
+    "language": "ar"
+})
+data = response.json()
+print(f"Temperature: {data['data']['temperature']['current']}°C")
+```
+
+### باستخدام cURL:
+
+```bash
+# الطقس الحالي
+curl "http://localhost:4499/api/v1/weather/current?lat=16.0886&lon=44.9434&language=ar"
+
+# التوقعات
+curl "http://localhost:4499/api/v1/weather/forecast?lat=16.0886&lon=44.9434&limit=5"
+```
+
+---
+
+## استكشاف الأخطاء
+
+### الخادم لا يبدأ
+
+1. تحقق من أن Python مثبت
+2. تحقق من أن المكتبات مثبتة: `pip install -r requirements.txt`
+3. تحقق من ملف `.env` وأن `OPENWEATHER_API_KEY` موجود
+
+### لا يمكن الاتصال بالخادم
+
+1. تحقق من أن الخادم يعمل (يجب أن ترى رسائل uvicorn في Terminal)
+2. تحقق من أن المنفذ 4499 غير مستخدم
+3. جرب `http://localhost:4499/health` في المتصفح
+
+### خطأ في API
+
+1. تحقق من صحة مفتاح OpenWeather API
+2. تحقق من اتصالك بالإنترنت
+3. راجع السجلات في نافذة الخادم
+
+---
+
+## ملاحظات
+
+- الخادم يجب أن يكون شغالاً قبل اختبار الـ endpoints
+- استخدم Swagger UI (`/docs`) للاختبار التفاعلي
+- يمكنك استخدام `--reload` flag لـ hot reload أثناء التطوير
+
+
+# استكشاف الأخطاء وإصلاحها
+
+## مشاكل شائعة وحلولها
+
+### 1. Docker Desktop غير مشغّل
+
+**الخطأ:**
+```
+error during connect: Get "http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.51/images/...": 
+open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+```
+
+**الحل:**
+1. قم بتشغيل **Docker Desktop** أولاً
+2. انتظر حتى يظهر Docker Desktop في حالة "Running"
+3. جرب مرة أخرى: `docker-compose up --build`
+
+**أو استخدم التشغيل المحلي بدون Docker:**
+```bash
+start-local.bat
+```
+
+---
+
+### 2. تحذير version في docker-compose.yml
+
+**التحذير:**
+```
+level=warning msg="docker-compose.yml: the attribute `version` is obsolete"
+```
+
+**الحل:**
+تم إصلاح هذا بالفعل! تم إزالة `version` من `docker-compose.yml`.
+
+---
+
+### 3. ملف .env غير موجود
+
+**الخطأ:**
+```
+ملف .env غير موجود
+```
+
+**الحل:**
+```bash
+# نسخ ملف المثال
+copy env.example .env
+
+# ثم تعديل .env وإضافة مفتاح API
+notepad .env
+```
+
+---
+
+### 4. مفتاح API غير صحيح
+
+**الخطأ:**
+```
+401 Unauthorized
+Invalid API key
+```
+
+**الحل:**
+1. تأكد من صحة مفتاح OpenWeather API في ملف `.env`
+2. يمكنك الحصول على مفتاح من: https://openweathermap.org/api
+3. تأكد من عدم وجود مسافات إضافية في المفتاح
+
+---
+
+### 5. المنفذ 4499 مستخدم
+
+**الخطأ:**
+```
+Error: [Errno 10048] Only one usage of each socket address
+```
+
+**الحل:**
+**الطريقة 1:** تغيير المنفذ في `.env`:
+```env
+PORT=4500
+```
+
+**الطريقة 2:** إيقاف التطبيق الذي يستخدم المنفذ 4499
+
+**التحقق من المنفذ المستخدم:**
+```bash
+# Windows PowerShell
+netstat -ano | findstr :4499
+
+# Linux/Mac
+lsof -i :4499
+```
+
+---
+
+### 6. Python غير مثبت
+
+**الخطأ:**
+```
+'python' is not recognized as an internal or external command
+```
+
+**الحل:**
+1. قم بتثبيت Python من https://www.python.org/downloads/
+2. تأكد من إضافة Python إلى PATH أثناء التثبيت
+3. أعد تشغيل Terminal/PowerShell
+
+---
+
+### 7. خطأ في تثبيت المكتبات
+
+**الخطأ:**
+```
+ERROR: Could not install packages due to an OSError
+```
+
+**الحل:**
+```bash
+# تحديث pip
+python -m pip install --upgrade pip
+
+# محاولة التثبيت مرة أخرى
+pip install -r requirements.txt
+```
+
+**أو استخدام --user:**
+```bash
+pip install --user -r requirements.txt
+```
+
+---
+
+### 8. خطأ في تشغيل uvicorn
+
+**الخطأ:**
+```
+ModuleNotFoundError: No module named 'uvicorn'
+```
+
+**الحل:**
+```bash
+# تأكد من تفعيل البيئة الافتراضية
+venv\Scripts\activate
+
+# تثبيت المكتبات
+pip install -r requirements.txt
+```
+
+---
+
+### 9. خطأ في قراءة ملف .env
+
+**الخطأ:**
+```
+OPENWEATHER_API_KEY not found
+```
+
+**الحل:**
+1. تأكد من وجود ملف `.env` في نفس مجلد `app/`
+2. تأكد من تنسيق الملف:
+   ```env
+   OPENWEATHER_API_KEY=your_key_here
+   ```
+   (بدون مسافات حول =)
+
+3. في Docker، تأكد من أن `.env` موجود في مجلد المشروع
+
+---
+
+### 10. الخدمة لا تستجيب
+
+**التحقق:**
+```bash
+# فحص الصحة
+curl http://localhost:4499/health
+
+# فحص المنفذ
+netstat -ano | findstr :4499
+```
+
+**الحل:**
+1. تحقق من السجلات:
+   ```bash
+   docker-compose logs
+   # أو
+   # شاهد output في Terminal
+   ```
+
+2. تحقق من إعدادات Firewall
+
+3. أعد تشغيل الخدمة:
+   ```bash
+   docker-compose restart
+   # أو
+   # Ctrl+C ثم تشغيل مرة أخرى
+   ```
+
+---
+
+## نصائح عامة
+
+### التشغيل بدون Docker (أسهل للتطوير)
+
+```bash
+start-local.bat
+```
+
+هذا الأسلوب:
+- ✅ لا يحتاج Docker
+- ✅ أسرع في التطوير
+- ✅ أسهل في استكشاف الأخطاء
+- ✅ يدعم hot reload
+
+### استخدام Docker (أفضل للإنتاج)
+
+```bash
+# تأكد من تشغيل Docker Desktop أولاً
+docker-compose up --build
+```
+
+---
+
+## الحصول على المساعدة
+
+1. تحقق من السجلات:
+   ```bash
+   docker-compose logs -f
+   ```
+
+2. تحقق من حالة الخدمة:
+   ```bash
+   curl http://localhost:4499/health
+   ```
+
+3. تحقق من التوثيق:
+   - http://localhost:4499/docs
+   - http://localhost:4499/redoc
+
+4. راجع ملف README.md للحصول على معلومات أكثر
+
+---
+
+## أوامر مفيدة للتشخيص
+
+```bash
+# فحص Docker
+docker --version
+docker-compose --version
+docker info
+
+# فحص Python
+python --version
+pip --version
+
+# فحص المنافذ
+netstat -ano | findstr :4499
+
+# فحص ملفات المشروع
+dir
+dir app
+
+# فحص ملف .env (بدون عرض المحتوى)
+if exist .env (echo .env موجود) else (echo .env غير موجود)
+```
+
+
